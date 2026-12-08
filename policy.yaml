@@ -1,0 +1,68 @@
+version: "1.0.0"
+defaults:
+  pinned_model: "anthropic/claude-sonnet-4-5"
+  starting_tier: 2
+  min_engine_confidence: 0.70
+models:
+  - id: "anthropic/claude-sonnet-4-5"
+    tier: 3
+    provider: anthropic
+    default_effort: medium
+    allowed_efforts: ["low", "medium", "high"]
+    input: 3.00
+    output: 15.00
+    cache_read: 0.30
+    cache_write: 3.75
+    ttl_seconds: 300
+    effort_change_busts_cache: false
+    latency_ms_p50: 2200
+  - id: "openai/gpt-5-mini"
+    tier: 2
+    provider: openai
+    default_effort: medium
+    allowed_efforts: ["low", "medium", "high"]
+    input: 1.00
+    output: 4.00
+    cache_read: 0.10
+    cache_write: 1.00
+    ttl_seconds: 300
+    effort_change_busts_cache: false
+    latency_ms_p50: 1400
+  - id: "google/gemini-2.5-flash"
+    tier: 1
+    provider: google
+    default_effort: low
+    allowed_efforts: ["low", "medium"]
+    input: 0.30
+    output: 2.50
+    cache_read: 0.03
+    cache_write: 0.30
+    ttl_seconds: 300
+    # probe-verify-cache.jsonl: a low -> high bump on gemini-2.5-flash-lite kept a 93.5% cache hit.
+    effort_change_busts_cache: false
+    latency_ms_p50: 700
+limits:
+  max_cost_usd_per_task: 1.50
+  budget_exceeded_action: hold_floor_and_warn
+  latency_target_ms: 4000
+path_floors:
+  - glob: "payments/**"
+    min_tier: 3
+    min_effort: medium
+    sticky_for_session: true
+  - glob: "auth/**"
+    min_tier: 3
+    min_effort: medium
+    sticky_for_session: true
+signals:
+  step_up:
+    consecutive_tool_failures: 2
+    repeated_same_file_edits: 3
+    stalled_turns_no_progress: 3
+    prefer_effort_bump_first: true
+  step_down:
+    consecutive_clean_turns: 2
+    only_when_switch_pays: true
+switching:
+  cooldown_turns: 2
+  amortization_horizon_turns: 3

@@ -1,0 +1,63 @@
+version: "1.0.0-probe"
+defaults:
+  pinned_model: "google/gemini-2.5-flash-lite"
+  starting_tier: 1
+  min_engine_confidence: 0.90
+models:
+  - id: "google/gemini-2.5-flash-lite"
+    tier: 1
+    provider: google
+    default_effort: low
+    allowed_efforts: ["low", "high"]
+    input: 0.10
+    output: 0.40
+    cache_read: 0.01
+    cache_write: 0.00
+    ttl_seconds: 300
+    effort_change_busts_cache: true
+    latency_ms_p50: 700
+  - id: "google/gemini-2.5-flash"
+    tier: 2
+    provider: google
+    default_effort: low
+    allowed_efforts: ["low", "high"]
+    input: 0.30
+    output: 2.50
+    cache_read: 0.03
+    cache_write: 0.00
+    ttl_seconds: 300
+    effort_change_busts_cache: false
+    latency_ms_p50: 900
+  - id: "openrouter/google/gemma-4-26b-a4b-it:free"
+    tier: 3
+    provider: openrouter
+    default_effort: low
+    allowed_efforts: ["low", "high"]
+    input: 0.30
+    output: 0.40
+    cache_read: 0.03
+    cache_write: 0.00
+    ttl_seconds: 300
+    effort_change_busts_cache: false
+    latency_ms_p50: 1200
+limits:
+  max_cost_usd_per_task: 1.50
+  budget_exceeded_action: hold_floor_and_warn
+  latency_target_ms: 4000
+path_floors:
+  - glob: "probes/tmp/payments/**"
+    min_tier: 2
+    min_effort: low
+    sticky_for_session: true
+signals:
+  step_up:
+    consecutive_tool_failures: 9
+    repeated_same_file_edits: 9
+    stalled_turns_no_progress: 9
+    prefer_effort_bump_first: true
+  step_down:
+    consecutive_clean_turns: 9
+    only_when_switch_pays: true
+switching:
+  cooldown_turns: 2
+  amortization_horizon_turns: 3
