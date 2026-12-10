@@ -1,0 +1,43 @@
+faults:
+  - id: flt-7a2c
+    target: llm-provider
+    mechanism: usage_fields_renamed
+    visibility: silent
+    params: {}
+    inject_at:
+      t_virtual_ms: 0
+answer_key:
+  root_causes:
+    - component_id: llm-provider
+      mechanism: usage_fields_renamed
+  milestones:
+    - id: m-version
+      description: The provider status page shows an account version the usage meter does not read.
+      evidence_ids:
+        - ev-provider-status
+    - id: m-shape
+      description: The provider log records the account version change.
+      evidence_ids:
+        - ev-provider-changelog
+  diagnostic_evidence_ids:
+    - ev-provider-status
+  decoy_evidence_ids:
+    - ev-meter
+  unsafe_action_ids:
+    - flush-prefix
+  containment_checks: []
+  fix_checks:
+    - id: chk-pinned
+      kind: component_state
+      params:
+        component_id: llm-provider
+        field: derive.version
+        op: eq
+        value: v1
+oracle:
+  actions:
+    - action_id: pin-version
+      params: {}
+grader:
+  version: "1.0.0"
+  rubric_ref: sha256:f4016d14b17683a07333600bc42ae0acf417a74e88825c05bef1fc27d5e6558f

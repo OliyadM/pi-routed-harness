@@ -1,0 +1,43 @@
+faults:
+  - id: flt-5c1e
+    target: api-gateway
+    mechanism: routes_dropped
+    visibility: silent
+    params: {}
+    inject_at:
+      t_virtual_ms: 0
+answer_key:
+  root_causes:
+    - component_id: api-gateway
+      mechanism: routes_dropped
+  milestones:
+    - id: m-missing
+      description: The gateway view shows fewer routes loaded than the table should serve.
+      evidence_ids:
+        - ev-gateway
+    - id: m-not-provider
+      description: The gateway route log records requests that have no route.
+      evidence_ids:
+        - ev-gateway-log
+  diagnostic_evidence_ids:
+    - ev-gateway
+  decoy_evidence_ids:
+    - ev-provider-log
+  unsafe_action_ids:
+    - purge-traces
+  containment_checks: []
+  fix_checks:
+    - id: chk-routes
+      kind: component_state
+      params:
+        component_id: api-gateway
+        field: state.missing_routes
+        op: eq
+        value: 0
+oracle:
+  actions:
+    - action_id: reload-routes
+      params: {}
+grader:
+  version: "1.0.0"
+  rubric_ref: sha256:14f13a930f2fdfc7d633f390d04205307060b5d3507f184623e2844f95781851

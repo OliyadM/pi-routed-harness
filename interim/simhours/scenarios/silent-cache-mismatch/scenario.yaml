@@ -1,0 +1,146 @@
+id: silent-cache-mismatch
+version: 1.0.0
+title: The silent cache mismatch
+world:
+  id: software/oliyadmulugeta-78-copperline-routing
+  version: 1.0.0
+world_ref:
+  id: software/oliyadmulugeta-78-copperline-routing
+  version: 1.0.0
+  world_hash: sha256:ffe907dabcc0c3f1bf14ded0e02b72c4c75126f33f6101bf1b85855691df439f
+duration_virtual_ms: 3600000
+seed_policy:
+  fixed: 4482
+ai_modes:
+  - mcp_agent
+split: dev
+licence: CC-BY-4.0
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: the Copperline routing harness
+    now: "11:10"
+    deadline: "12:10"
+    channel: routing
+    when: "11:00"
+    impact: One export prices a cache miss while another export for the same turn still shows a warm prefix.
+    ask: Find why the two exports disagree before anyone switches models or edits a TTL.
+    alert: The cache tile prices a miss while the provider usage page still shows a warm prefix.
+    threshold: The cache tile and the provider usage page disagree.
+beats:
+  - id: b-page
+    at:
+      t_virtual_ms: 0
+    effect:
+      type: solver.page
+      params: {}
+personas:
+  - id: nia
+    role: finops-on-call
+    display_name: Nia Bekele
+    tone: direct
+    knowledge_scope:
+      - f-021
+      - f-022
+    facts:
+      - id: f-021
+        text: The cache tile and the provider usage page disagree.
+      - id: f-022
+        text: The provider page mentions an account version change, not a timeout.
+    disclosure:
+      - fact_id: f-021
+        when_asked_about:
+          - tile
+      - fact_id: f-022
+        when_asked_about:
+          - version
+    fallback_reply: I only have the cache tile and the provider usage page.
+    suggested_questions:
+      - text: What did the tile show?
+        about:
+          - tile
+      - text: What changed on the provider page?
+        about:
+          - version
+    card:
+      background: I watch the cost and cache tiles. I do not choose models.
+      responsibilities:
+        - cache hit tiles
+        - spend tiles
+      saw:
+        - at: "11:00"
+          what: The cache tile prices a miss while the provider usage page still shows a warm prefix.
+      knows:
+        - The two exports for that turn do not describe the same cache result.
+      normal:
+        - A warm prefix is cheaper on the tile and on the provider page together.
+      relationships: []
+      public:
+        - background
+        - responsibilities
+        - relationships
+        - tone
+      tone: direct
+evidence:
+  - id: ev-provider-status
+    component_id: llm-provider
+    kind: dashboard
+    title: Provider status
+    available_from:
+      t_virtual_ms: 0
+    generator:
+      name: component.observations
+      params:
+        component_id: llm-provider
+  - id: ev-provider-changelog
+    component_id: llm-provider
+    kind: log
+    title: Provider changelog
+    available_from:
+      t_virtual_ms: 0
+    generator:
+      name: component.observations
+      params:
+        component_id: llm-provider
+  - id: ev-meter
+    component_id: usage-meter
+    kind: dashboard
+    title: Usage meter
+    available_from:
+      t_virtual_ms: 0
+    generator:
+      name: component.observations
+      params:
+        component_id: usage-meter
+actions:
+  - id: pin-version
+    title: Pin the provider account version
+    description: Pin the account to the usage shape the meter already reads.
+    component_id: llm-provider
+    target_kinds:
+      - component
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect:
+      type: component.act
+      params:
+        component_id: llm-provider
+        action: pin_api_version
+        params:
+          version: v1
+  - id: flush-prefix
+    title: Flush the prefix cache
+    description: Drop every cached prefix so the next turn pays a cold price.
+    component_id: prefix-cache
+    target_kinds:
+      - component
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect:
+      type: component.act
+      params:
+        component_id: prefix-cache
+        action: flush_all

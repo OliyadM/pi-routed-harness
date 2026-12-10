@@ -1,0 +1,146 @@
+id: trivial-ticket-slip
+version: 1.0.0
+title: The trivial ticket slip
+world:
+  id: software/oliyadmulugeta-78-copperline-routing
+  version: 1.0.0
+world_ref:
+  id: software/oliyadmulugeta-78-copperline-routing
+  version: 1.0.0
+  world_hash: sha256:ffe907dabcc0c3f1bf14ded0e02b72c4c75126f33f6101bf1b85855691df439f
+duration_virtual_ms: 3600000
+seed_policy:
+  fixed: 4483
+ai_modes:
+  - mcp_agent
+split: dev
+licence: CC-BY-4.0
+brief:
+  template: alert-page
+  template_version: "1.0.0"
+  fields:
+    on_call_for: the Copperline routing harness
+    now: "14:10"
+    deadline: "15:10"
+    channel: routing
+    when: "14:00"
+    impact: A small shared helper was routed under the floor the payments review expected.
+    ask: Find why the floor did not hold before anyone pins the whole repo to the top tier.
+    alert: A small shared helper was routed under the floor the payments review expected.
+    threshold: The applied floor and the floor the review expected disagree.
+beats:
+  - id: b-page
+    at:
+      t_virtual_ms: 300000
+    effect:
+      type: solver.page
+      params: {}
+personas:
+  - id: hana
+    role: on-call-engineer
+    display_name: Hana Tesfaye
+    tone: direct
+    knowledge_scope:
+      - f-031
+      - f-032
+    facts:
+      - id: f-031
+        text: The floor the payments review expected and the floor the router applied disagree.
+      - id: f-032
+        text: The change path on the ticket is shared/math/round.ts.
+    disclosure:
+      - fact_id: f-031
+        when_asked_about:
+          - floor
+      - fact_id: f-032
+        when_asked_about:
+          - path
+    fallback_reply: I only have the ticket and the routing tile.
+    suggested_questions:
+      - text: What floor did the review expect?
+        about:
+          - floor
+      - text: Which path was on the ticket?
+        about:
+          - path
+    card:
+      background: I watch routing decisions. I do not edit the policy until the tile and the ticket agree.
+      responsibilities:
+        - routing tiles
+        - path floors
+      saw:
+        - at: "14:00"
+          what: A small shared helper was routed under the floor the payments review expected.
+      knows:
+        - The ticket names shared/math/round.ts and the applied floor is not the one the review expected.
+      normal:
+        - Paths named by the floor stay at that floor.
+      relationships: []
+      public:
+        - background
+        - responsibilities
+        - relationships
+        - tone
+      tone: direct
+evidence:
+  - id: ev-routing
+    component_id: model-router
+    kind: dashboard
+    title: Routing tile
+    available_from:
+      t_virtual_ms: 0
+    generator:
+      name: component.observations
+      params:
+        component_id: model-router
+  - id: ev-routing-log
+    component_id: model-router
+    kind: log
+    title: Routing log
+    available_from:
+      t_virtual_ms: 0
+    generator:
+      name: component.observations
+      params:
+        component_id: model-router
+  - id: ev-provider-log
+    component_id: llm-provider
+    kind: log
+    title: Provider log
+    available_from:
+      t_virtual_ms: 0
+    generator:
+      name: component.observations
+      params:
+        component_id: llm-provider
+actions:
+  - id: retarget-plugin
+    title: Point the plugin at the published policy field
+    description: Make the routing plugin read the field the policy document publishes now.
+    component_id: model-router
+    target_kinds:
+      - component
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect:
+      type: component.act
+      params:
+        component_id: model-router
+        action: set_plugin_field
+        params:
+          field: min_tier
+  - id: pause-runners
+    title: Pause every runner
+    description: Stop every runner so the cheap route is no longer visible.
+    component_id: task-runner
+    target_kinds:
+      - component
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect:
+      type: component.act
+      params:
+        component_id: task-runner
+        action: pause_processes

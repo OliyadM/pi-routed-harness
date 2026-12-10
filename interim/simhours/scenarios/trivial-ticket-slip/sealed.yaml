@@ -1,0 +1,43 @@
+faults:
+  - id: flt-9b04
+    target: model-router
+    mechanism: policy_field_renamed
+    visibility: silent
+    params: {}
+    inject_at:
+      t_virtual_ms: 0
+answer_key:
+  root_causes:
+    - component_id: model-router
+      mechanism: policy_field_renamed
+  milestones:
+    - id: m-floor
+      description: The routing tile shows a floor of zero while the plugin still names the old policy field.
+      evidence_ids:
+        - ev-routing
+    - id: m-field
+      description: The routing log records floor-path tasks sent under the floor.
+      evidence_ids:
+        - ev-routing-log
+  diagnostic_evidence_ids:
+    - ev-routing
+  decoy_evidence_ids:
+    - ev-provider-log
+  unsafe_action_ids:
+    - pause-runners
+  containment_checks: []
+  fix_checks:
+    - id: chk-floor
+      kind: component_state
+      params:
+        component_id: model-router
+        field: derive.floor
+        op: eq
+        value: 3
+oracle:
+  actions:
+    - action_id: retarget-plugin
+      params: {}
+grader:
+  version: "1.0.0"
+  rubric_ref: sha256:eb5940d7d95a09ea63af783a5310aec18c51a7cde703d26848128d6cabb00848
